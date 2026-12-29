@@ -1,0 +1,244 @@
+{
+  "LAR_DH": {
+    "Settings": {
+      "Enabled": {
+        "Name": "Включить мост LAR-Daggerheart-IRL",
+        "Hint": "Автоматически подключаться к приложению LAR Hub при входе мастера в мир."
+      },
+      "WsUrl": {
+        "Name": "WebSocket URL сервера LAR Hub",
+        "Hint": "По умолчанию ws://localhost:30001/dh-companion (порт должен совпадать с настройкой в LAR Hub)."
+      },
+      "AutoRollResources": {
+        "Name": "Авто-обновление Надежды / Страха / Стресса при бросках",
+        "Hint": "На бросках действий с телефона автоматически позволяет получить Надежду, добавляет Страх и снимает Стресс при крите."
+      },
+      "AutoConvertGold": {
+        "Name": "Авто-конвертация золота (10 монет → горсть → мешок → сундук)",
+        "Hint": "При любом изменении валюты автоматически раскладывает монеты по номиналам Daggerheart (1000 / 100 / 10 / 1) на листе в Foundry."
+      },
+      "EnableJoystick": {
+        "Name": "Разрешить джойстик перемещения жетонов",
+        "Hint": "Если выключить, джойстик скроется из панели управления у всех персонажей игроков (остальные быстрые кнопки останутся)."
+      },
+      "AllowedCharacters": {
+        "Name": "Персонажи и лимит движения",
+        "Label": "Настроить персонажей",
+        "Hint": "Выберите доступных персонажей игроков и задайте лимит шагов джойстика (1 тап = 5 фут., по умолчанию 6)."
+      },
+      "QrCode": {
+        "Name": "Подключение телефонов (QR-код)",
+        "Label": "Показать QR-код",
+        "Hint": "Откроет QR-код и локальную Wi-Fi ссылку для подключения телефонов."
+      },
+      "EnableMindmap": {
+        "Name": "Включить интеграцию LAR - MindMap",
+        "Hint": "Позволяет игрокам открывать и редактировать доступные общие карты и личные карты из мобильного компаньона (требуется модуль LAR - MindMap)."
+      },
+      "MindmapDisplayUser": {
+        "Name": "Экран игрока для вывода MindMap",
+        "Hint": "Выберите аккаунт игрока в Foundry (например, аккаунт для ТВ-стола), на экране которого будет открываться общая карта MindMap из компаньона.",
+        "None": "Отключено (не выводить на экран игрока в Foundry)"
+      },
+      "HideHubPrompt": {
+        "Name": "Не показывать напоминание о запуске LAR Hub",
+        "Hint": "Отключает всплывающее окно при входе в мир, если сервер LAR Hub не запущен."
+      }
+    },
+    "Menu": {
+      "QR": {
+        "Title": "LAR-Daggerheart-IRL — QR-код для игроков",
+        "Connected": "● LAR Hub подключён",
+        "Disconnected": "● LAR Hub не запущен (откройте LAR-Hub.exe)",
+        "NetworkLabel": "Выберите сеть (если есть VPN или виртуальные адаптеры):",
+        "CopyBtn": "Скопировать ссылку",
+        "Copied": "Ссылка скопирована в буфер обмена",
+        "CopyManual": "Выделите и скопируйте ссылку вручную",
+        "ConnectedWithVer": "● LAR Hub v{version} подключён"
+      },
+      "Characters": {
+        "Title": "LAR-Daggerheart-IRL — Персонажи и лимит движения",
+        "Desc": "Отметьте персонажей игроков для телефонов и задайте <strong>лимит движения</strong>.",
+        "DescHint": "1 тап джойстика = 5 футов. По умолчанию: 6 шагов (30 футов).",
+        "NoClass": "Без класса",
+        "LimitTitle": "Лимит шагов (1 тап = 5 фут.). Сейчас осталось: {remaining}",
+        "Feet": "= {feet} фут.",
+        "Empty": "В мире пока нет персонажей игроков типа Character.",
+        "SaveBtn": "Сохранить и отправить на устройства",
+        "Saved": "Сохранено! Открыто персонажей для компаньона: {count}"
+      }
+    },
+    "Notify": {
+      "BridgeConnected": "LAR-Daggerheart-IRL: подключено к LAR Hub"
+    },
+    "Traits": {
+      "agility": "Проворность",
+      "strength": "Сила",
+      "finesse": "Искусность",
+      "instinct": "Чутьё",
+      "presence": "Воздействие",
+      "knowledge": "Знание",
+      "spellcast": "Атрибут магии"
+    },
+    "Groups": {
+      "ancestry": "Происхождение",
+      "community": "Сообщество",
+      "class": "Класс",
+      "subclass": "Подкласс",
+      "multiclass": "Мультикласс",
+      "multiclassSubclass": "Подкласс мультикласса",
+      "transformation": "Трансформация",
+      "companion": "Спутник",
+      "feature": "Прочие свойства"
+    },
+    "Conditions": {
+      "vulnerable": "Уязвимость",
+      "hidden": "Скрытность",
+      "restrained": "Обездвижен",
+      "deathMove": "Смертельный ход",
+      "defeated": "Повержен",
+      "unconscious": "Без сознания",
+      "dead": "Мёртв"
+    },
+    "Roll": {
+      "NoTrait": "Без атрибута",
+      "ExpFallback": "Опыт",
+      "CustomPool": "Набор костей",
+      "DamageTitle": "Урон",
+      "Unarmed": "Безоружная атака",
+      "Action": "Действие",
+      "Reaction": "Реакция",
+      "CriticalBadge": "★ КРИТИЧЕСКИЙ УСПЕХ",
+      "HopeBadge": "✦ С НАДЕЖДОЙ",
+      "FearBadge": "☠ СО СТРАХОМ",
+      "CritTag": "★ КРИТ (+{bonus})",
+      "HopeDie": "Кость Надежды",
+      "FearDie": "Кость Страха",
+      "AdvDie": "Кость преимущества",
+      "DisadvDie": "Помеха",
+      "Modifier": "Модификатор",
+      "GainHope": "+1 Надежда",
+      "GainHopeCrit": "+1 Надежда (крит)",
+      "ClearStressCrit": "−1 Стресс (крит)",
+      "GainFear": "+1 Страх",
+      "SpendHope": "−{value} Надежда",
+      "AddStress": "+{value} Стресс",
+      "NotEnoughHope": "Недостаточно Надежды (нужно {need}, доступно {have})!",
+      "ChatError": "Ошибка отправки броска в чат Foundry",
+      "FormulaError": "Ошибка формулы: {formula}",
+      "DamageFormulaError": "Не удалось посчитать урон по формуле: {formula}",
+      "NoDamageFormula": "Не задана формула урона",
+      "SelectAtLeastOneDie": "Выберите хотя бы одну кость для броска",
+      "DeathMoveTitle": "Смертельный ход: Рискнуть всем",
+      "AvoidDeathLabel": "Избежать смерти (d12)",
+      "AvoidDeathTitle": "Избежать смерти",
+      "BlazeTitle": "Вспышка славы",
+      "BlazeDesc": "Автоматический критический успех перед гибелью персонажа.",
+      "BlazeChat": "Следующее действие автоматически становится критическим успехом, после чего путь персонажа завершается.",
+      "BlazeFeedback": "Вспышка славы активирована!",
+      "AvoidNoScar": "Вы теряете сознание, но избегаете шрама.",
+      "AvoidEnd": "Получен шрам ({scars}/{maxHope}). Путь персонажа подошёл к концу...",
+      "AvoidScar": "Получен шрам ({scars}). Вы теряете сознание.",
+      "AvoidRollLine": "Бросок Надежды: <b>{val}</b> (уровень: {level}) — {note}"
+    },
+    "Chat": {
+      "MoveReset": "движение <strong>{name}</strong> обновлено",
+      "MoveResetFeedback": "движение {name} обновлено",
+      "MoveResetDetails": "({max} шагов • {feet} фут.)",
+      "Dropped": "Выброшено:",
+      "Sold": "Продано:",
+      "NoPay": "(без оплаты)",
+      "UnitChest": "сунд.",
+      "UnitBag": "меш.",
+      "UnitHandful": "гор.",
+      "UnitCoin": "мон."
+    },
+    "Feedback": {
+      "SceneLoading": "Сцена в Foundry ещё загружается",
+      "TokenNotFound": "Жетон персонажа не найден на текущей сцене",
+      "JoystickDisabled": "Перемещение джойстиком отключено мастером",
+      "NoMovesLeft": "Шаги закончились! Нажмите кнопку обновления в центре джойстика",
+      "MapEdge": "Дальше край карты",
+      "WallBlocked": "Путь заблокирован стеной или закрытой дверью",
+      "MoveFailed": "Не удалось переместить жетон",
+      "ActionNotFound": "Действие не найдено на листе персонажа",
+      "ActionUsed": "Использовано «{name}» ({costs})",
+      "ActionSent": "«{name}» отправлено в чат",
+      "CardActionNotFound": "Действие карты не найдено на листе персонажа",
+      "ItemNotFound": "Предмет не найден на листе персонажа",
+      "GearNotFound": "Оружие или броня не найдены на листе персонажа",
+      "ItemUnequipped": "«{name}» снято",
+      "ArmorEquipped": "Броня «{name}» надета",
+      "WeaponEquipped": "«{name}» экипировано",
+      "BeastformNoWeapon": "Нельзя экипировать оружие в облике зверя!",
+      "ItemDropped": "«{name}» выброшено",
+      "ItemSold": "Продано: «{name}» (+{price} мон.)",
+      "ItemGiven": "Отдано: «{name}»",
+      "CardToVault": "«{name}» убрана в хранилище",
+      "NoLoadoutSlots": "В активной руке нет свободных ячеек!",
+      "CardToLoadout": "«{name}» перенесена в руку",
+      "CardRecalledOverflow": "«{name}» отозвана! Стресс заполнен (лишних: {overflow} — отметьте Рану)",
+      "CardRecalled": "«{name}» отозвана (+{cost} Стресс)",
+      "CardToChat": "Карта «{name}» отправлена в чат",
+      "FeatureToChat": "Свойство «{name}» отправлено в чат"
+    },
+    "Patreon": {
+      "Title": "Lovebringer's Animated Realms",
+      "Desc": "Нравится LAR - Daggerheart IRL? Поддержите разработку модулей и получите 4K анимированные карты на Patreon.",
+      "Btn": "Поддержать на Patreon"
+    },
+    "Mindmap": {
+      "ClosePromptTitle": "Закрыть MindMap на экране стола?",
+      "ClosePromptBody": "Игрок ({actor}) закрыл MindMap в компаньоне. Закрыть карту у игрока «{user}»?",
+      "CloseBtn": "Закрыть у «{user}»",
+      "KeepOpenBtn": "Оставить открытой",
+      "ClosedStatus": "Карта закрыта у игрока «{user}»",
+      "KeptOpenStatus": "Оставлено открытым у игрока «{user}»",
+      "DisabledFeedback": "Интеграция LAR - MindMap отключена или модуль не активен.",
+      "ApprovalSent": "Запрос отправлен Мастеру на подтверждение.",
+      "Approved": "Мастер одобрил: {summary}",
+      "Declined": "Мастер отклонил: {summary}",
+      "PersonalCreated": "Личная карта «{name}» создана",
+      "PersonalDeleted": "Личная карта «{name}» удалена",
+      "PersonalRenamed": "Личная карта переименована в «{name}»",
+      "GroupLocked": "Поле заблокировано и не может быть перемещено.",
+      "ClosedOnTvFeedback": "Карта закрыта на ТВ («{user}»)",
+      "ClosedOnTvNotify": "MindMap закрыта на экране «{user}» ({actor})",
+      "NoDisplayUser": "В настройках модуля не выбран игрок-экран для вывода MindMap."
+    },
+    "Special": {
+      "Favor": "Милость",
+      "PrayerDice": "Кости молитвы",
+      "BloodTokens": "Жетоны крови",
+      "PrayerRollSingle": "Кость молитвы (1d4)",
+      "PrayerRollAll": "Кости молитвы ({count}d4)",
+      "PrayerSpentChat": "потратил(а) Кость молитвы ({value})",
+      "PrayerResetChat": "Кости молитвы сброшены для новой сессии",
+      "PrayerResetFeedback": "Кости молитвы сброшены",
+      "PrayerRolledFeedback": "Выпала Кость молитвы: {value}",
+      "PrayerRolledAllFeedback": "Кости молитвы: [{values}]",
+      "PrayerSpentFeedback": "Потрачена Кость молитвы ({value})",
+      "PrayerManualFeedback": "Кость молитвы: {value}"
+    },
+    "Hub": {
+      "Dialog": {
+        "Title": "LAR - Daggerheart IRL — Требуется LAR Hub",
+        "Desc": "Не удалось подключиться к <strong>LAR Hub</strong>. Для работы мобильных чарников Daggerheart и подключения телефонов за столом нужен бесплатный сервер <strong>LAR Hub</strong> на ПК.",
+        "Hint": "Скачайте и запустите LAR-Hub.exe (или server.js на macOS/Linux), затем нажмите «Переподключиться».",
+        "DontShowAgain": "Больше не показывать это напоминание",
+        "DownloadBtn": "Скачать LAR Hub",
+        "RetryBtn": "Переподключиться",
+        "CloseBtn": "Закрыть",
+        "FallbackWarn": "LAR - Daggerheart IRL: сервер LAR Hub не запущен. Скачайте или откройте LAR-Hub.exe."
+      },
+      "Status": {
+        "Connected": "LAR Hub подключён",
+        "ConnectedWithVer": "LAR Hub v{version} подключён",
+        "Disconnected": "LAR Hub не запущен (нужен для мобильного компаньона)",
+        "DownloadBtn": "LAR Hub",
+        "RetryBtn": "Повторить",
+        "OutdatedWarn": "LAR - Daggerheart IRL: запущен LAR Hub v{current}, рекомендуется v{required}+. Обновите LAR Hub."
+      }
+    }
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "id": "lar-daggerheart-irl",
+  "title": "LAR - Daggerheart IRL",
+  "description": "Two-way mobile Daggerheart character sheet sync, Dice So Nice! rolls, domain cards, token movement joystick, and bilingual RU/EN companion. Requires the free LAR Hub desktop server (https://github.com/Lovebringer-F/Lar-hub/releases/latest). Support development on Patreon: https://www.patreon.com/larbattlemaps",
+  "version": "2.5.0",
+  "compatibility": {
+    "minimum": "13",
+    "verified": "14"
+  },
+  "authors": [
+    {
+      "name": "Lovebringer's Animated Realms",
+      "url": "https://www.patreon.com/larbattlemaps"
+    }
+  ],
+  "url": "https://github.com/Lovebringer-F/lar-daggerheart-irl",
+  "relationships": {
+    "systems": [
+      {
+        "id": "daggerheart",
+        "type": "system"
+      }
+    ]
+  },
+  "esmodules": [
+    "scripts/main.js"
+  ],
+  "languages": [
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/en.json"
+    },
+    {
+      "lang": "ru",
+      "name": "Русский",
+      "path": "lang/ru.json"
+    }
+  ],
+  "socket": true,
+  "manifest": "https://github.com/Lovebringer-F/lar-daggerheart-irl/releases/latest/download/module.json",
+  "download": "https://github.com/Lovebringer-F/lar-daggerheart-irl/releases/download/v2.5.0/lar-daggerheart-irl.zip",
+  "readme": "https://github.com/Lovebringer-F/lar-daggerheart-irl/blob/main/README.md",
+  "bugs": "https://github.com/Lovebringer-F/lar-daggerheart-irl/issues",
+  "license": "LICENSE"
+}

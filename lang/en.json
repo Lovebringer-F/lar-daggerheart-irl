@@ -1,0 +1,244 @@
+{
+  "LAR_DH": {
+    "Settings": {
+      "Enabled": {
+        "Name": "Enable LAR-Daggerheart-IRL bridge",
+        "Hint": "Automatically connect to the LAR Hub desktop server when the GM joins the world."
+      },
+      "WsUrl": {
+        "Name": "LAR Hub WebSocket URL",
+        "Hint": "Defaults to ws://localhost:30001/dh-companion (must match the port configured in LAR Hub)."
+      },
+      "AutoRollResources": {
+        "Name": "Auto-update Hope / Fear / Stress on rolls",
+        "Hint": "On action rolls from phones, automatically gain a Hope, add Fear, and clear a Stress on a critical."
+      },
+      "AutoConvertGold": {
+        "Name": "Auto-convert gold (10 coins → handful → bag → chest)",
+        "Hint": "Automatically breaks coins down into Daggerheart denominations (1000 / 100 / 10 / 1) on the Foundry sheet."
+      },
+      "EnableJoystick": {
+        "Name": "Allow token movement joystick",
+        "Hint": "If disabled, the joystick will be hidden from the control panel for all players (quick action buttons stay)."
+      },
+      "AllowedCharacters": {
+        "Name": "Characters & Move Limit",
+        "Label": "Configure Characters",
+        "Hint": "Choose which PCs appear on phones and set each character's joystick move limit (1 tap = 5 ft, default 6)."
+      },
+      "QrCode": {
+        "Name": "Phone Connection (QR Code)",
+        "Label": "Show QR Code",
+        "Hint": "Displays a QR code and local Wi-Fi URL so players can connect right away."
+      },
+      "EnableMindmap": {
+        "Name": "Enable LAR - MindMap integration",
+        "Hint": "Allows players to open and edit visible shared MindMap boards and personal maps from their mobile companion (requires LAR - MindMap)."
+      },
+      "MindmapDisplayUser": {
+        "Name": "MindMap table display user",
+        "Hint": "Choose which Foundry player account (e.g. your Table/TV screen) automatically opens shared MindMap boards when players view them in the companion.",
+        "None": "Disabled (do not open on a Foundry user screen)"
+      },
+      "HideHubPrompt": {
+        "Name": "Hide missing LAR Hub startup prompt",
+        "Hint": "Do not show a popup reminder on world load if LAR Hub is not running."
+      }
+    },
+    "Menu": {
+      "QR": {
+        "Title": "LAR-Daggerheart-IRL — QR Code for Players",
+        "Connected": "● LAR Hub connected",
+        "Disconnected": "● LAR Hub is not running (launch LAR-Hub.exe)",
+        "NetworkLabel": "Choose network (if you use VPN or virtual adapters):",
+        "CopyBtn": "Copy Link",
+        "Copied": "Link copied to clipboard",
+        "CopyManual": "Select and copy the link manually",
+        "ConnectedWithVer": "● LAR Hub v{version} connected"
+      },
+      "Characters": {
+        "Title": "LAR-Daggerheart-IRL — Characters & Move Limit",
+        "Desc": "Select PCs visible on phones and set each hero's <strong>move limit</strong>.",
+        "DescHint": "1 joystick tap = 5 ft. Default: 6 steps (30 ft).",
+        "NoClass": "No class",
+        "LimitTitle": "Move limit (1 tap = 5 ft). Remaining: {remaining}",
+        "Feet": "= {feet} ft",
+        "Empty": "There are no Character actors in this world yet.",
+        "SaveBtn": "Save & Send to Devices",
+        "Saved": "Saved! Characters available in companion: {count}"
+      }
+    },
+    "Notify": {
+      "BridgeConnected": "LAR-Daggerheart-IRL: connected to LAR Hub"
+    },
+    "Traits": {
+      "agility": "Agility",
+      "strength": "Strength",
+      "finesse": "Finesse",
+      "instinct": "Instinct",
+      "presence": "Presence",
+      "knowledge": "Knowledge",
+      "spellcast": "Spellcast Trait"
+    },
+    "Groups": {
+      "ancestry": "Ancestry",
+      "community": "Community",
+      "class": "Class",
+      "subclass": "Subclass",
+      "multiclass": "Multiclass",
+      "multiclassSubclass": "Multiclass Subclass",
+      "transformation": "Transformation",
+      "companion": "Companion",
+      "feature": "Other Features"
+    },
+    "Conditions": {
+      "vulnerable": "Vulnerable",
+      "hidden": "Hidden",
+      "restrained": "Restrained",
+      "deathMove": "Death Move",
+      "defeated": "Defeated",
+      "unconscious": "Unconscious",
+      "dead": "Dead"
+    },
+    "Roll": {
+      "NoTrait": "No trait",
+      "ExpFallback": "Experience",
+      "CustomPool": "Dice Pool",
+      "DamageTitle": "Damage",
+      "Unarmed": "Unarmed Attack",
+      "Action": "Action",
+      "Reaction": "Reaction",
+      "CriticalBadge": "★ CRITICAL SUCCESS",
+      "HopeBadge": "✦ WITH HOPE",
+      "FearBadge": "☠ WITH FEAR",
+      "CritTag": "★ CRIT (+{bonus})",
+      "HopeDie": "Hope Die",
+      "FearDie": "Fear Die",
+      "AdvDie": "Advantage Die",
+      "DisadvDie": "Disadvantage",
+      "Modifier": "Modifier",
+      "GainHope": "+1 Hope",
+      "GainHopeCrit": "+1 Hope (crit)",
+      "ClearStressCrit": "−1 Stress (crit)",
+      "GainFear": "+1 Fear",
+      "SpendHope": "−{value} Hope",
+      "AddStress": "+{value} Stress",
+      "NotEnoughHope": "Not enough Hope (need {need}, have {have})!",
+      "ChatError": "Failed to send roll to Foundry chat",
+      "FormulaError": "Formula error: {formula}",
+      "DamageFormulaError": "Could not evaluate damage formula: {formula}",
+      "NoDamageFormula": "No damage formula set",
+      "SelectAtLeastOneDie": "Select at least one die to roll",
+      "DeathMoveTitle": "Death Move: Risk It All",
+      "AvoidDeathLabel": "Avoid Death (d12)",
+      "AvoidDeathTitle": "Avoid Death",
+      "BlazeTitle": "Blaze of Glory",
+      "BlazeDesc": "Guaranteed critical success before your character falls.",
+      "BlazeChat": "Your next action is automatically a critical success, then your hero's journey ends.",
+      "BlazeFeedback": "Blaze of Glory activated!",
+      "AvoidNoScar": "You fall unconscious but avoid gaining a scar.",
+      "AvoidEnd": "Gained a scar ({scars}/{maxHope}). Your hero's journey ends...",
+      "AvoidScar": "Gained a scar ({scars}). You fall unconscious.",
+      "AvoidRollLine": "Hope Die roll: <b>{val}</b> (level: {level}) — {note}"
+    },
+    "Chat": {
+      "MoveReset": "<strong>{name}</strong>'s movement refreshed",
+      "MoveResetFeedback": "{name}'s movement refreshed",
+      "MoveResetDetails": "({max} steps • {feet} ft)",
+      "Dropped": "Dropped:",
+      "Sold": "Sold:",
+      "NoPay": "(no payment)",
+      "UnitChest": "ch.",
+      "UnitBag": "bag",
+      "UnitHandful": "hf.",
+      "UnitCoin": "c."
+    },
+    "Feedback": {
+      "SceneLoading": "The Foundry scene is still loading",
+      "TokenNotFound": "Character token not found on the active scene",
+      "JoystickDisabled": "Token joystick is disabled by the GM",
+      "NoMovesLeft": "No steps left! Tap the refresh button in the center of the joystick",
+      "MapEdge": "Edge of the map reached",
+      "WallBlocked": "Path blocked by a wall or closed door",
+      "MoveFailed": "Failed to move token",
+      "ActionNotFound": "Action not found on character sheet",
+      "ActionUsed": "Used \"{name}\" ({costs})",
+      "ActionSent": "\"{name}\" sent to chat",
+      "CardActionNotFound": "Card action not found on character sheet",
+      "ItemNotFound": "Item not found on character sheet",
+      "GearNotFound": "Weapon or armor not found on character sheet",
+      "ItemUnequipped": "\"{name}\" unequipped",
+      "ArmorEquipped": "Armor \"{name}\" equipped",
+      "WeaponEquipped": "\"{name}\" equipped",
+      "BeastformNoWeapon": "Cannot equip weapons while in Beastform!",
+      "ItemDropped": "\"{name}\" dropped",
+      "ItemSold": "Sold \"{name}\" (+{price} coins)",
+      "ItemGiven": "Removed \"{name}\"",
+      "CardToVault": "\"{name}\" moved to Vault",
+      "NoLoadoutSlots": "No available loadout slots!",
+      "CardToLoadout": "\"{name}\" moved to Loadout",
+      "CardRecalledOverflow": "\"{name}\" recalled! Stress is full (overflow: {overflow} — mark a Hit Point)",
+      "CardRecalled": "\"{name}\" recalled (+{cost} Stress)",
+      "CardToChat": "Card \"{name}\" sent to chat",
+      "FeatureToChat": "Feature \"{name}\" sent to chat"
+    },
+    "Patreon": {
+      "Title": "Lovebringer's Animated Realms",
+      "Desc": "Enjoying LAR - Daggerheart IRL? Support ongoing development and get 4K animated battlemaps on Patreon.",
+      "Btn": "Support on Patreon"
+    },
+    "Mindmap": {
+      "ClosePromptTitle": "Close MindMap on Table Screen?",
+      "ClosePromptBody": "{actor} closed MindMap in the companion. Close the map on {user}'s screen?",
+      "CloseBtn": "Close for {user}",
+      "KeepOpenBtn": "Keep Open",
+      "ClosedStatus": "Closed on {user}'s screen",
+      "KeptOpenStatus": "Kept open on {user}'s screen",
+      "DisabledFeedback": "LAR - MindMap integration is disabled or the module is not active.",
+      "ApprovalSent": "Request sent to the GM for approval.",
+      "Approved": "GM approved: {summary}",
+      "Declined": "GM declined: {summary}",
+      "PersonalCreated": "Personal map \"{name}\" created",
+      "PersonalDeleted": "Personal map \"{name}\" deleted",
+      "PersonalRenamed": "Personal map renamed to \"{name}\"",
+      "GroupLocked": "This group is locked and cannot be moved.",
+      "ClosedOnTvFeedback": "MindMap closed on TV ({user})",
+      "ClosedOnTvNotify": "MindMap closed on {user}'s screen ({actor})",
+      "NoDisplayUser": "No table display user is selected in module settings."
+    },
+    "Special": {
+      "Favor": "Favor",
+      "PrayerDice": "Prayer Dice",
+      "BloodTokens": "Blood Tokens",
+      "PrayerRollSingle": "Prayer Die (1d4)",
+      "PrayerRollAll": "Prayer Dice ({count}d4)",
+      "PrayerSpentChat": "spent a Prayer Die ({value})",
+      "PrayerResetChat": "Prayer Dice cleared for a new session",
+      "PrayerResetFeedback": "Prayer Dice cleared",
+      "PrayerRolledFeedback": "Prayer Die rolled: {value}",
+      "PrayerRolledAllFeedback": "Prayer Dice rolled: [{values}]",
+      "PrayerSpentFeedback": "Spent Prayer Die ({value})",
+      "PrayerManualFeedback": "Prayer Die set to {value}"
+    },
+    "Hub": {
+      "Dialog": {
+        "Title": "LAR - Daggerheart IRL — LAR Hub Required",
+        "Desc": "Could not connect to <strong>LAR Hub</strong>. Mobile Daggerheart character sheets and table Wi-Fi sync require the free standalone <strong>LAR Hub</strong> server running on your PC.",
+        "Hint": "Download and launch LAR-Hub.exe (or server.js on macOS/Linux), then click Reconnect.",
+        "DontShowAgain": "Don't show this reminder again",
+        "DownloadBtn": "Download LAR Hub",
+        "RetryBtn": "Reconnect",
+        "CloseBtn": "Close",
+        "FallbackWarn": "LAR - Daggerheart IRL: LAR Hub is not running. Download or start LAR-Hub.exe."
+      },
+      "Status": {
+        "Connected": "LAR Hub connected",
+        "ConnectedWithVer": "LAR Hub v{version} connected",
+        "Disconnected": "LAR Hub not running (required for mobile companion)",
+        "DownloadBtn": "LAR Hub",
+        "RetryBtn": "Reconnect",
+        "OutdatedWarn": "LAR - Daggerheart IRL: LAR Hub v{current} detected, v{required}+ is recommended. Please update LAR Hub."
+      }
+    }
+  }
+}

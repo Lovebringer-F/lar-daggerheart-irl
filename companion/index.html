@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>LAR-Daggerheart-IRL — Компаньон для Foundry VTT 14</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/companion.css">
+</head>
+<body class="flex flex-col min-h-screen">
+
+    <div id="screen-select" class="hidden flex-1 flex flex-col items-center justify-center p-5 max-w-3xl mx-auto w-full">
+        <div class="text-center mb-7 w-full">
+            <div class="flex items-center justify-center gap-2 mb-3">
+                <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#1a1c24] border border-[#d4a84f]/50 text-[11px] uppercase tracking-widest text-[#d4a84f]">
+                    <span id="select-conn-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+                    <span id="select-conn-label">Подключение к Foundry...</span>
+                </div>
+            </div>
+            <h1 class="font-serif-dh text-3xl sm:text-4xl font-bold text-[#f3e6c4] tracking-wider">DAGGERHEART</h1>
+            <p class="text-xs text-[#9b9fb2] mt-2 uppercase tracking-[0.2em]" data-i18n="select.subtitle">Выберите своего персонажа</p>
+        </div>
+
+        <div id="character-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 w-full"></div>
+
+        <div id="character-empty" class="hidden dh-card rounded-xl p-6 text-center w-full max-w-md">
+            <p class="text-sm text-[#cbd5e1] mb-2" data-i18n="select.emptyTitle">Нет доступных персонажей</p>
+            <p class="text-xs text-[#8c90a3]" data-i18n="select.emptyDesc">Ожидаем, пока мастер откроет персонажей в настройках модуля Foundry VTT.</p>
+        </div>
+
+        <div class="mt-8 text-center space-y-1.5">
+            <p class="text-[11px] text-[#6d7285]" data-i18n="select.footer">
+                LAR-Daggerheart-IRL • Компаньон игрока
+            </p>
+            <a href="https://www.patreon.com/larbattlemaps" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-[11px] text-[#d4a84f]/85 hover:text-[#f0c050] transition" data-i18n="patreon.support">
+                Поддержать на Patreon
+            </a>
+        </div>
+    </div>
+
+    <div id="screen-sheet" class="hidden flex-1 flex flex-col min-h-screen">
+
+        <header class="bg-[#0e0f14]/95 backdrop-blur border-b border-[#d4a84f]/35 px-3 sm:px-5 py-2 select-none sticky top-0 z-30">
+            <div class="flex items-center justify-between gap-2 sm:gap-3 max-w-7xl mx-auto">
+                <div class="flex items-center gap-2 flex-shrink-0">
+                    <span class="w-2 h-2 rounded-full bg-[#e04f7a] shadow-[0_0_6px_#e04f7a]"></span>
+                    <span class="font-serif-dh text-[11px] sm:text-xs font-bold tracking-widest text-[#e492aa] uppercase" data-i18n="fear.label">Страх</span>
+                </div>
+
+                <div id="fear-skulls" class="flex items-center gap-0.5 sm:gap-1.5 pointer-events-none flex-1 justify-center overflow-hidden"></div>
+
+                <div class="flex items-center gap-1.5 flex-shrink-0">
+                    <span id="fear-counter" class="text-[11px] font-semibold text-[#e492aa] bg-[#2a1722] px-2 py-0.5 rounded border border-[#c93b6b]/40">0 / 12</span>
+                    <button id="header-mindmap-btn" type="button" onclick="openMindmapPage()" data-i18n-title="mindmap.openTitle" title="Карта связей" class="hidden flex items-center gap-1 px-2 py-1 rounded-lg bg-[#1a1c24] border border-[#d4a84f]/45 hover:border-[#d4a84f] text-[#f3e6c4] transition active:scale-95">
+                        <svg class="w-3.5 h-3.5 text-[#f0c050]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <circle cx="5" cy="12" r="2.5"/>
+                            <circle cx="19" cy="6" r="2.5"/>
+                            <circle cx="19" cy="18" r="2.5"/>
+                            <path stroke-linecap="round" d="M7.3 11l9.4-4M7.3 13l9.4 4"/>
+                        </svg>
+                        <span class="hidden sm:inline text-[10.5px] font-semibold" data-i18n="mindmap.btnLabel">Карта</span>
+                    </button>
+                    <button type="button" onclick="openSettingsModal()" data-i18n-title="settings.title" title="Настройки" class="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-[#1a1c24] border border-[#2f3342] hover:border-[#d4a84f]/60 transition">
+                        <span id="header-conn-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+                        <svg class="w-3.5 h-3.5 text-[#9b9fb2]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M10.343 3.94c.09-.542.56-.94 1.11-.94h1.093c.55 0 1.02.398 1.11.94l.149.894c.07.424.384.764.78.93.398.164.855.142 1.205-.108l.737-.527a1.125 1.125 0 011.45.12l.773.774c.39.389.44 1.002.12 1.45l-.527.737c-.25.35-.272.806-.107 1.204.165.397.505.71.93.78l.893.15c.543.09.94.56.94 1.109v1.094c0 .55-.397 1.02-.94 1.11l-.893.149c-.425.07-.765.383-.93.78-.165.398-.143.854.107 1.204l.527.738c.32.447.269 1.06-.12 1.45l-.774.773a1.125 1.125 0 01-1.449.12l-.738-.527c-.35-.25-.806-.272-1.203-.107-.397.165-.71.505-.781.929l-.149.894c-.09.542-.56.94-1.11.94h-1.094c-.55 0-1.019-.398-1.11-.94l-.148-.894c-.071-.424-.384-.764-.781-.93-.398-.164-.854-.142-1.204.108l-.738.527c-.447.32-1.06.269-1.45-.12l-.773-.774a1.125 1.125 0 01-.12-1.45l.527-.737c.25-.35.273-.806.108-1.204-.165-.397-.505-.71-.93-.78l-.894-.15c-.542-.09-.94-.56-.94-1.109v-1.094c0-.55.398-1.02.94-1.11l.894-.149c.424-.07.765-.383.93-.78.165-.398.143-.854-.107-1.204l-.527-.738a1.125 1.125 0 01.12-1.45l.773-.773a1.125 1.125 0 011.45-.12l.737.527c.35.25.807.272 1.204.107.397-.165.71-.505.78-.929l.15-.894z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <div id="sheet-layout">
+
+            <aside id="sidebar-pinned">
+                <div id="pinned-header-slot"></div>
+                <div id="pinned-grid">
+                    <div id="pinned-traits-slot"></div>
+                    <div id="pinned-resources-slot"></div>
+                </div>
+            </aside>
+
+            <main id="main-tabs-area" class="flex-1 flex flex-col px-3.5 pt-3 pb-24 max-w-3xl w-full mx-auto">
+                <div id="mobile-header-slot" class="mb-2.5"></div>
+
+                <div class="grid grid-cols-5 gap-1 bg-[#1a1c24] p-1 rounded-xl border border-[#2f3342] mb-3 sticky top-[49px] z-20 lg:static">
+                    <button type="button" data-tab="status" onclick="switchTab('status')" class="tab-btn active py-1.5 sm:py-2 px-0.5 rounded-lg text-[9.5px] sm:text-[11px] font-serif-dh font-semibold tracking-wide flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 transition-all">
+                        <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z"/></svg>
+                        <span data-i18n="tabs.status">Статус</span>
+                    </button>
+                    <button type="button" data-tab="features" data-i18n-title="tabs.features" title="Свойства" onclick="switchTab('features')" class="tab-btn py-1.5 sm:py-2 px-0.5 rounded-lg text-[9.5px] sm:text-[11px] font-serif-dh font-semibold tracking-wide flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 transition-all">
+                        <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.563.563 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z"/></svg>
+                        <span data-i18n="tabs.features">Свойства</span>
+                    </button>
+                    <button type="button" data-tab="domains" onclick="switchTab('domains')" class="tab-btn py-1.5 sm:py-2 px-0.5 rounded-lg text-[9.5px] sm:text-[11px] font-serif-dh font-semibold tracking-wide flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 transition-all">
+                        <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z"/></svg>
+                        <span data-i18n="tabs.domains">Домены</span>
+                    </button>
+                    <button type="button" data-tab="inventory" onclick="switchTab('inventory')" class="tab-btn py-1.5 sm:py-2 px-0.5 rounded-lg text-[9.5px] sm:text-[11px] font-serif-dh font-semibold tracking-wide flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 transition-all">
+                        <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 10-7.5 0v4.5m11.356-1.993l1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 01-1.12-1.243l1.264-12A1.125 1.125 0 015.513 7.5h12.974c.576 0 1.059.435 1.119 1.007z"/></svg>
+                        <span data-i18n="tabs.inventory">Рюкзак</span>
+                    </button>
+                    <button type="button" data-tab="notes" onclick="switchTab('notes')" class="tab-btn py-1.5 sm:py-2 px-0.5 rounded-lg text-[9.5px] sm:text-[11px] font-serif-dh font-semibold tracking-wide flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 transition-all">
+                        <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z"/></svg>
+                        <span data-i18n="tabs.notes">Заметки</span>
+                    </button>
+                </div>
+
+                <div id="tab-status" class="tab-panel space-y-3">
+                    <div id="mobile-inline-summary" class="space-y-3">
+                        <div id="mobile-traits-slot"></div>
+                        <div id="mobile-resources-slot"></div>
+                    </div>
+
+                    <div id="death-move-banner" class="hidden death-banner rounded-xl bg-rose-950/80 border border-rose-500 p-3.5 flex items-center justify-between gap-3">
+                        <div>
+                            <div class="font-serif-dh text-sm font-bold text-rose-200 uppercase tracking-wider" data-i18n="death.bannerTitle">☠ Все ячейки ран заполнены!</div>
+                            <div class="text-xs text-rose-200/80" data-i18n="death.bannerSub">Необходимо совершить смертельный ход</div>
+                        </div>
+                        <button type="button" onclick="openDeathMoveModal()" class="px-3.5 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-xs font-bold text-white flex-shrink-0 transition" data-i18n="death.bannerBtn">
+                            Сделать ход
+                        </button>
+                    </div>
+
+                    <div class="dh-card rounded-xl p-3.5 space-y-2.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-serif-dh text-xs sm:text-sm font-bold text-[#f3e6c4] uppercase tracking-wider" data-i18n="status.conditionsTitle">Состояния и эффекты</span>
+                            <span id="statuses-count" class="text-[10px] text-[#8c90a3] uppercase tracking-wider">Нет активных</span>
+                        </div>
+                        <div id="active-statuses-list" class="space-y-1.5"></div>
+                        <div id="toggleable-conditions-row" class="flex flex-wrap gap-1.5 pt-2 border-t border-[#262936]"></div>
+                    </div>
+
+                    <div class="dh-card rounded-xl p-3">
+                        <div class="grid grid-cols-5 gap-1.5 text-center">
+                            <div class="bg-[#161820] border border-[#2f3342] rounded-lg py-2 px-1">
+                                <div class="text-[9px] text-[#8c90a3] uppercase tracking-wider" data-i18n="stats.evasion">Уклон.</div>
+                                <div id="stat-evasion" class="font-serif-dh text-base sm:text-lg font-bold text-[#f3e6c4] mt-0.5">10</div>
+                            </div>
+                            <div class="bg-[#161820] border border-[#d4a84f]/35 rounded-lg py-2 px-1">
+                                <div class="text-[9px] text-[#d4a84f] uppercase tracking-wider" data-i18n="stats.proficiency">Сноровка</div>
+                                <div id="stat-proficiency" class="font-serif-dh text-base sm:text-lg font-bold text-[#f0c050] mt-0.5">1</div>
+                            </div>
+                            <div class="bg-[#161820] border border-emerald-500/30 rounded-lg py-2 px-1">
+                                <div class="text-[9px] text-emerald-400/90 uppercase tracking-wider" data-i18n="stats.minor">Лёгкий</div>
+                                <div id="stat-thr-minor" class="font-serif-dh text-sm sm:text-base font-bold text-[#ebe9f2] mt-0.5">1+</div>
+                            </div>
+                            <div class="bg-[#161820] border border-amber-500/35 rounded-lg py-2 px-1">
+                                <div class="text-[9px] text-amber-400/90 uppercase tracking-wider" data-i18n="stats.major">Средний</div>
+                                <div id="stat-thr-major" class="font-serif-dh text-sm sm:text-base font-bold text-[#ebe9f2] mt-0.5">7+</div>
+                            </div>
+                            <div class="bg-[#161820] border border-rose-500/40 rounded-lg py-2 px-1">
+                                <div class="text-[9px] text-rose-400/90 uppercase tracking-wider" data-i18n="stats.severe">Тяжёлый</div>
+                                <div id="stat-thr-severe" class="font-serif-dh text-sm sm:text-base font-bold text-[#ebe9f2] mt-0.5">14+</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="dh-card-gold rounded-xl p-3.5">
+                        <div class="flex items-center justify-between mb-2.5">
+                            <span class="font-serif-dh text-sm font-bold text-[#f3e6c4] uppercase tracking-wider" data-i18n="weapons.title">Оружие и атаки</span>
+                            <span class="text-[10px] text-[#d4a84f] uppercase tracking-wider" data-i18n="weapons.badge">3D кости в Foundry</span>
+                        </div>
+                        <div id="weapons-list" class="space-y-2"></div>
+                    </div>
+
+                    <div class="dh-card rounded-xl p-3.5">
+                        <div class="flex items-center justify-between mb-2.5">
+                            <span class="font-serif-dh text-sm font-bold text-[#f3e6c4] uppercase tracking-wider" data-i18n="exp.title">Опыт</span>
+                            <span class="text-[10px] text-[#8c90a3] uppercase tracking-wider" data-i18n="exp.hint">Нажми для броска</span>
+                        </div>
+                        <div id="experiences-list" class="space-y-2"></div>
+                    </div>
+                </div>
+
+                <div id="tab-features" class="tab-panel space-y-3 hidden">
+                    <div class="dh-card-gold rounded-xl px-4 py-3 flex items-center justify-between gap-2">
+                        <div>
+                            <div class="font-serif-dh text-sm font-bold text-[#f3e6c4] uppercase tracking-wider" data-i18n="features.title">Свойства</div>
+                            <div class="text-[11px] text-[#8c90a3]" data-i18n="features.subtitle">Происхождение, сообщество, класс и подкласс</div>
+                        </div>
+                    </div>
+                    <div id="features-groups-list" class="space-y-3"></div>
+                </div>
+
+                <div id="tab-domains" class="tab-panel space-y-3 hidden">
+                    <div class="dh-card-gold rounded-xl p-3.5 space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <div>
+                                <div class="font-serif-dh text-sm font-bold text-[#f3e6c4] uppercase tracking-wider" data-i18n="domains.title">Карты доменов</div>
+                                <div class="text-[11px] text-[#8c90a3]" data-i18n="domains.subtitle">Переключение между рукой и хранилищем</div>
+                            </div>
+                            <div class="text-right flex-shrink-0">
+                                <div class="text-[10px] uppercase tracking-wider text-[#8c90a3]" data-i18n="domains.inHand">В руке</div>
+                                <div id="loadout-counter" class="font-serif-dh text-base font-bold text-[#f0c050]">0 / 5</div>
+                            </div>
+                        </div>
+
+                        <div class="w-full h-1.5 rounded-full bg-[#12141b] overflow-hidden border border-[#2f3342]">
+                            <div id="loadout-progress" class="h-full bg-gradient-to-r from-[#d4a84f] to-[#f0c050] transition-all duration-300" style="width: 0%;"></div>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-1.5 bg-[#12141b] p-1 rounded-lg border border-[#2f3342]">
+                            <button type="button" data-domain-filter="loadout" onclick="setDomainFilter('loadout')" class="domain-filter-btn py-1.5 rounded-md text-[11px] font-semibold transition">В руке (0)</button>
+                            <button type="button" data-domain-filter="vault" onclick="setDomainFilter('vault')" class="domain-filter-btn py-1.5 rounded-md text-[11px] font-semibold transition">Хранилище (0)</button>
+                            <button type="button" data-domain-filter="all" onclick="setDomainFilter('all')" class="domain-filter-btn py-1.5 rounded-md text-[11px] font-semibold transition">Все (0)</button>
+                        </div>
+                    </div>
+
+                    <div id="domain-cards-list" class="space-y-2.5"></div>
+                </div>
+
+                <div id="tab-inventory" class="tab-panel space-y-3 hidden">
+                    <div id="currency-container" class="dh-card-gold rounded-xl px-4 py-3"></div>
+
+                    <div class="dh-card rounded-xl p-3.5 space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-serif-dh text-sm font-bold text-[#f3e6c4] uppercase tracking-wider" data-i18n="inv.title">Снаряжение</span>
+                            <button type="button" onclick="openAddItemModal()" class="px-2.5 py-1 rounded-lg bg-[#d4a84f]/20 border border-[#d4a84f]/50 text-[11px] font-semibold text-[#f3e6c4] hover:bg-[#d4a84f]/30 transition" data-i18n="inv.addBtn">
+                                + Добавить
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-4 gap-1 bg-[#12141b] p-1 rounded-lg border border-[#2f3342]">
+                            <button type="button" data-inv-filter="all" onclick="setInventoryFilter('all')" class="inv-filter-btn py-1.5 rounded-md text-[10.5px] font-semibold transition">Все (0)</button>
+                            <button type="button" data-inv-filter="weapon" onclick="setInventoryFilter('weapon')" class="inv-filter-btn py-1.5 rounded-md text-[10.5px] font-semibold transition">Оружие (0)</button>
+                            <button type="button" data-inv-filter="armor" onclick="setInventoryFilter('armor')" class="inv-filter-btn py-1.5 rounded-md text-[10.5px] font-semibold transition">Броня (0)</button>
+                            <button type="button" data-inv-filter="other" onclick="setInventoryFilter('other')" class="inv-filter-btn py-1.5 rounded-md text-[10.5px] font-semibold transition">Вещи (0)</button>
+                        </div>
+
+                        <div id="inventory-list" class="space-y-2"></div>
+                    </div>
+                </div>
+
+                <div id="tab-notes" class="tab-panel space-y-3 hidden">
+                    <div class="dh-card-gold rounded-xl p-3.5">
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                            <span class="font-serif-dh text-sm font-bold text-[#f3e6c4] uppercase tracking-wider" data-i18n="notes.title">Заметки • Взаимосвязи</span>
+                            <span id="notes-sync-status" class="text-[10px] text-emerald-400 uppercase tracking-wider">Синхронизировано</span>
+                        </div>
+                        <p class="text-[11px] text-[#8c90a3] mb-2.5" data-i18n="notes.hint">Записывается прямо в блок «Биография → Взаимосвязи» чарника Foundry VTT</p>
+                        <textarea
+                            id="player-notes"
+                            rows="10"
+                            oninput="handleNotesInput(this.value)"
+                            onblur="flushNotesSave()"
+                            data-i18n-placeholder="notes.placeholder"
+                            placeholder="Записи по сессии, взаимосвязи с персонажами, имена персонажей мастера, зацепки, долги и клятвы..."
+                            class="w-full rounded-lg bg-[#14161d] border border-[#2f3342] focus:border-[#d4a84f]/70 focus:outline-none p-3 text-sm text-[#ebe9f2] leading-relaxed resize-y"
+                        ></textarea>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <div id="component-pool" class="hidden">
+        <div id="comp-header" class="dh-card-gold rounded-xl p-3">
+            <div class="flex items-center justify-between gap-2.5">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div id="char-avatar" class="w-11 h-11 rounded-xl bg-[#2a2d3d] border border-[#d4a84f]/60 flex items-center justify-center font-serif-dh text-lg font-bold text-[#f3e6c4] flex-shrink-0 shadow-inner overflow-hidden">А</div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2">
+                            <h2 id="char-name" class="font-serif-dh text-base sm:text-lg font-bold text-[#f3e6c4] truncate">Имя</h2>
+                            <span id="char-level" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#d4a84f]/20 border border-[#d4a84f]/50 text-[#f0c050] flex-shrink-0">Ур. 1</span>
+                        </div>
+                        <p id="char-subtitle" class="text-[11px] text-[#9b9fb2] truncate">Класс • Наследие</p>
+                    </div>
+                </div>
+                <button type="button" onclick="switchCharacter()" data-i18n-title="header.switchChar" title="Сменить персонажа" class="p-2 rounded-lg bg-[#161820] border border-[#2f3342] hover:border-[#d4a84f]/60 text-[#9b9fb2] hover:text-[#f3e6c4] transition active:scale-90 flex-shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <div id="comp-traits" class="dh-card rounded-xl p-3">
+            <div class="flex items-center justify-between mb-2">
+                <span class="font-serif-dh text-xs font-bold text-[#d4a84f] uppercase tracking-widest" data-i18n="traits.title">Атрибуты</span>
+                <span class="text-[10px] text-[#8c90a3]" data-i18n="traits.hint">Нажми, чтобы бросить 🎲</span>
+            </div>
+            <div id="traits-grid" class="grid grid-cols-3 gap-2"></div>
+        </div>
+
+        <div id="comp-resources" class="dh-card-gold rounded-xl p-3 space-y-3">
+            <div>
+                <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-xs font-semibold text-[#fca5a5] uppercase tracking-wider flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-[#e04848]"></span><span data-i18n="res.hp">Раны</span>
+                    </span>
+                    <span id="hp-label" class="text-xs font-bold text-[#fca5a5]">0 / 6</span>
+                </div>
+                <div id="hp-slots" class="flex flex-wrap gap-1.5"></div>
+            </div>
+
+            <div>
+                <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-xs font-semibold text-[#7dd3fc] uppercase tracking-wider flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-[#38bdf8]"></span><span data-i18n="res.armor">Броня</span>
+                    </span>
+                    <span id="armor-label" class="text-xs font-bold text-[#7dd3fc]">0 / 3</span>
+                </div>
+                <div id="armor-slots" class="flex flex-wrap gap-1.5"></div>
+            </div>
+
+            <div>
+                <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-xs font-semibold text-[#d8b4fe] uppercase tracking-wider flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-[#a855f7]"></span><span data-i18n="res.stress">Стресс</span>
+                    </span>
+                    <span id="stress-label" class="text-xs font-bold text-[#d8b4fe]">0 / 6</span>
+                </div>
+                <div id="stress-slots" class="flex flex-wrap gap-1.5"></div>
+            </div>
+
+            <div class="pt-1 border-t border-[#2f3342]">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-semibold text-[#fde047] uppercase tracking-wider flex items-center gap-1.5">
+                        <span class="w-2 h-2 rotate-45 bg-[#f0c050] inline-block"></span><span data-i18n="res.hope">Надежда</span>
+                    </span>
+                    <span id="hope-label" class="text-xs font-bold text-[#fde047]">2 / 6</span>
+                </div>
+                <div id="hope-slots" class="flex flex-wrap items-center gap-3 pl-1 py-1"></div>
+            </div>
+
+            <div id="special-resources-slot" class="hidden space-y-3"></div>
+        </div>
+    </div>
+
+    <div id="hand-cards-fab-wrap" class="hidden fixed bottom-4 left-4 z-40">
+        <button type="button" onclick="openHandCardsModal()" data-i18n-title="hand.fabTitle" title="Карты домена в руке" class="relative w-14 h-14 rounded-full bg-gradient-to-br from-[#2a2538] to-[#161522] border border-[#d4a84f]/70 text-[#f3e6c4] shadow-[0_6px_22px_rgba(0,0,0,0.6),0_0_12px_rgba(212,168,79,0.22)] active:scale-90 transition flex items-center justify-center">
+            <svg class="w-6 h-6 text-[#f0c050]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <rect x="4" y="5" width="11" height="15" rx="2" transform="rotate(-8 9.5 12.5)" />
+                <rect x="9" y="4" width="11" height="15" rx="2" fill="#1c1e2a" stroke="#f0c050" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M14.5 9.5l1.2 2.4 2.3.3-1.7 1.6.4 2.3-2.2-1.1-2.2 1.1.4-2.3-1.7-1.6 2.3-.3 1.2-2.4z" stroke-width="1.2" />
+            </svg>
+            <span id="hand-fab-badge" class="absolute -top-1 -right-1 min-w-[20px] h-[20px] px-1 rounded-full bg-[#d4a84f] text-[#14151b] text-[10px] font-extrabold flex items-center justify-center shadow">0</span>
+        </button>
+    </div>
+
+    <div id="control-panel-widget" class="hidden fixed bottom-4 right-4 z-40 flex flex-col items-end gap-2">
+        <div id="control-panel-card" class="hidden p-3 rounded-2xl bg-[#11131a]/95 backdrop-blur-md border border-[#d4a84f]/50 shadow-2xl max-w-[calc(100vw-24px)]">
+
+            <div class="flex items-center justify-between gap-3 mb-2.5 pb-1.5 border-b border-[#262936]">
+                <div class="flex items-center gap-2 min-w-0">
+                    <span class="font-serif-dh text-[11px] font-bold text-[#f3e6c4] uppercase tracking-widest" data-i18n="panel.title">Панель</span>
+                    <span id="joystick-seat-label" class="hidden text-[9.5px] text-[#d4a84f] font-semibold truncate"></span>
+                </div>
+                <button type="button" onclick="toggleControlPanel()" data-i18n-aria="panel.close" aria-label="Свернуть панель" class="w-6 h-6 rounded-md bg-[#1f222e] hover:bg-[#2c3040] border border-[#343848] text-xs text-[#cbd5e1] flex items-center justify-center flex-shrink-0">✕</button>
+            </div>
+
+            <div class="flex items-stretch gap-3">
+
+                <div id="joystick-section" class="flex flex-col items-center justify-center">
+                    <div class="grid grid-cols-3 gap-1.5">
+                        <button type="button" class="joy-btn joy-dir-btn" onclick="sendTokenMove(-1,-1)" aria-label="Вверх-влево">↖</button>
+                        <button type="button" class="joy-btn joy-dir-btn" onclick="sendTokenMove(0,-1)" aria-label="Вверх">↑</button>
+                        <button type="button" class="joy-btn joy-dir-btn" onclick="sendTokenMove(1,-1)" aria-label="Вверх-вправо">↗</button>
+                        <button type="button" class="joy-btn joy-dir-btn" onclick="sendTokenMove(-1,0)" aria-label="Влево">←</button>
+                        <button id="joy-center-btn" type="button" onclick="handleJoystickCenterClick()" class="joy-btn joy-center-active font-serif-dh font-extrabold text-base" title="Осталось шагов">6</button>
+                        <button type="button" class="joy-btn joy-dir-btn" onclick="sendTokenMove(1,0)" aria-label="Вправо">→</button>
+                        <button type="button" class="joy-btn joy-dir-btn" onclick="sendTokenMove(-1,1)" aria-label="Вниз-влево">↙</button>
+                        <button type="button" class="joy-btn joy-dir-btn" onclick="sendTokenMove(0,1)" aria-label="Вниз">↓</button>
+                        <button type="button" class="joy-btn joy-dir-btn" onclick="sendTokenMove(1,1)" aria-label="Вниз-вправо">↘</button>
+                    </div>
+                    <div id="joy-feet-caption" class="text-[9.5px] text-[#8c90a3] mt-1.5 text-center leading-tight">1 шаг = 5 фут. • 30 фут.</div>
+                </div>
+
+                <div id="panel-quick-actions" class="flex flex-col justify-between gap-1.5 min-w-[132px] max-w-[155px]">
+                    <button id="panel-btn-primary-atk" type="button" onclick="triggerPrimaryWeaponAttack()" class="flex-1 px-2.5 py-2 rounded-xl bg-[#d4a84f]/20 hover:bg-[#d4a84f]/30 border border-[#d4a84f]/55 text-left active:scale-95 transition flex flex-col justify-center">
+                        <div class="text-[11px] font-bold text-[#f3e6c4] flex items-center gap-1.5">
+                            <span>⚔</span><span data-i18n="panel.attack">Атака</span>
+                        </div>
+                        <div id="panel-primary-weapon-name" class="text-[9.5px] text-[#d4a84f] truncate mt-0.5">Основное оружие</div>
+                    </button>
+
+                    <button type="button" onclick="openDiceTrayFromPanel()" class="flex-1 px-2.5 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/45 text-left active:scale-95 transition flex flex-col justify-center">
+                        <div class="text-[11px] font-bold text-[#bae6fd] flex items-center gap-1.5">
+                            <span>🎲</span><span data-i18n="panel.dice">Кости</span>
+                        </div>
+                        <div class="text-[9.5px] text-sky-300/75 truncate mt-0.5" data-i18n="panel.diceSub">Свободный бросок</div>
+                    </button>
+
+                    <button id="panel-btn-ranges" type="button" onclick="toggleRangeRings()" class="flex-1 px-2.5 py-2 rounded-xl bg-[#1a1c24] hover:bg-[#242836] border border-[#343848] text-left active:scale-95 transition flex flex-col justify-center">
+                        <div class="text-[11px] font-bold text-[#ebe9f2] flex items-center gap-1.5">
+                            <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <circle cx="12" cy="12" r="9"/>
+                                <circle cx="12" cy="12" r="5"/>
+                                <circle cx="12" cy="12" r="1.5" fill="currentColor"/>
+                            </svg>
+                            <span data-i18n="panel.ranges">Дистанции</span>
+                        </div>
+                        <div id="panel-ranges-state" class="text-[9.5px] text-[#8c90a3] truncate mt-0.5">Выключено</div>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <button id="control-panel-fab" type="button" onclick="toggleControlPanel()" data-i18n-title="panel.fabTitle" title="Панель управления" class="relative w-14 h-14 p-3.5 rounded-full bg-gradient-to-br from-[#2a2d3d] to-[#161820] border border-[#d4a84f]/65 text-[#f3e6c4] shadow-[0_6px_22px_rgba(0,0,0,0.6),0_0_12px_rgba(212,168,79,0.22)] active:scale-90 transition flex items-center justify-center">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18m0-18l-3 3m3-3l3 3m-3 15l-3-3m3 3l3-3M3 12h18M3 12l3-3m-3 3l3 3m15-3l-3-3m3 3l-3 3"/>
+            </svg>
+            <span id="panel-fab-move-badge" class="hidden absolute -top-1 -right-1 min-w-[20px] h-[20px] px-1 rounded-full bg-sky-500 text-white text-[10px] font-extrabold flex items-center justify-center shadow">6</span>
+        </button>
+    </div>
+
+    <div id="modal-hand-cards" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="dh-card-gold rounded-t-2xl sm:rounded-2xl w-full max-w-2xl max-h-[86vh] flex flex-col overflow-hidden">
+            <div class="flex items-center justify-between gap-3 px-4 py-3.5 border-b border-[#2f3342] flex-shrink-0">
+                <div>
+                    <div class="text-[10px] uppercase tracking-widest text-[#d4a84f] font-semibold" data-i18n="hand.modalSub">Быстрый доступ в бою</div>
+                    <h3 class="font-serif-dh text-base sm:text-lg font-bold text-[#f3e6c4]"><span data-i18n="hand.modalTitle">Карты в руке</span> <span id="hand-modal-counter" class="text-[#f0c050] text-sm ml-1">0 / 5</span></h3>
+                </div>
+                <button type="button" onclick="closeHandCardsModal()" class="p-1.5 rounded-lg bg-[#161820] border border-[#2f3342] text-[#9b9fb2] hover:text-white">✕</button>
+            </div>
+            <div id="hand-cards-grid" class="p-3.5 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-2.5 flex-1"></div>
+        </div>
+    </div>
+
+    <div id="modal-card-focus" class="hidden fixed inset-0 z-[55] bg-black/82 backdrop-blur-md flex items-center justify-center p-3 sm:p-5">
+        <div id="card-focus-shell" class="dh-card rounded-2xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden border-2">
+
+            <div id="card-focus-header" class="px-4 py-3 border-b border-[#2f3342] flex items-center justify-between gap-2 flex-shrink-0">
+                <button type="button" onclick="backToHandCardsModal()" class="px-2.5 py-1.5 rounded-lg bg-[#161820] hover:bg-[#222530] border border-[#2f3342] text-xs font-semibold text-[#cbd5e1] flex items-center gap-1 transition" data-i18n="hand.backToHand">
+                    ← К руке
+                </button>
+                <div id="card-focus-recall" class="px-2.5 py-1 rounded-lg bg-[#2a1d36] border border-[#a855f7]/50 text-xs font-bold text-[#e9d5ff]">⚡ 0</div>
+                <button type="button" onclick="closeFocusedDomainCard()" class="p-1.5 rounded-lg bg-[#161820] border border-[#2f3342] text-[#9b9fb2] hover:text-white">✕</button>
+            </div>
+
+            <div class="p-4 sm:p-5 overflow-y-auto flex-1 space-y-4">
+                <div class="flex items-start gap-3.5">
+                    <div id="card-focus-art" class="flex-shrink-0"></div>
+                    <div class="min-w-0 flex-1">
+                        <h3 id="card-focus-title" class="font-serif-dh text-xl sm:text-2xl font-bold text-[#f3e6c4] leading-tight">Название карты</h3>
+                        <div id="card-focus-meta" class="flex items-center flex-wrap gap-2 mt-1.5 text-xs text-[#9b9fb2]"></div>
+                    </div>
+                </div>
+
+                <div id="card-focus-desc" class="card-readable-text text-[#e2e0eb] whitespace-pre-line bg-[#14161e] border border-[#262936] rounded-xl p-3.5 sm:p-4"></div>
+
+                <div id="card-focus-resource"></div>
+            </div>
+
+            <div class="p-3.5 sm:p-4 border-t border-[#2f3342] bg-[#14161d] space-y-2.5 flex-shrink-0">
+                <div id="card-focus-actions" class="flex flex-col gap-2"></div>
+                <div class="flex gap-2">
+                    <button id="card-focus-chat-btn" type="button" class="flex-1 py-2 rounded-lg bg-[#1c2430] hover:bg-[#263244] border border-[#38bdf8]/40 text-xs font-semibold text-[#bae6fd] transition" data-i18n="domains.toChatFoundry">💬 В чат Foundry</button>
+                    <button id="card-focus-vault-btn" type="button" class="flex-1 py-2 rounded-lg bg-[#222530] hover:bg-[#2f3342] border border-[#3a3f52] text-xs font-semibold text-[#cbd5e1] transition">↓ В хранилище</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-roll" class="hidden fixed inset-0 z-[60] bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="dh-card-gold rounded-t-2xl sm:rounded-2xl w-full max-w-md p-5 space-y-4">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <div class="text-[10px] uppercase tracking-widest text-[#d4a84f] font-semibold" data-i18n="roll.dualityTitle">Бросок костей дуализма</div>
+                    <h3 id="roll-modal-title" class="font-serif-dh text-lg font-bold text-[#f3e6c4]">Проворность (+2)</h3>
+                </div>
+                <button type="button" onclick="closeRollModal()" class="p-1.5 rounded-lg bg-[#161820] border border-[#2f3342] text-[#9b9fb2] hover:text-white">✕</button>
+            </div>
+
+            <div>
+                <div class="text-[11px] text-[#9b9fb2] mb-1.5" data-i18n="roll.stateLabel">Состояние броска</div>
+                <div class="grid grid-cols-3 gap-1.5">
+                    <button type="button" data-adv="0" onclick="setRollAdvantage(0)" class="roll-adv-btn py-2 rounded-lg text-xs font-semibold border transition" data-i18n="roll.normal">Обычный</button>
+                    <button type="button" data-adv="1" onclick="setRollAdvantage(1)" class="roll-adv-btn py-2 rounded-lg text-xs font-semibold border transition" data-i18n="roll.adv" data-i18n-title="roll.advDieTitle">Преим. (+d6)</button>
+                    <button type="button" data-adv="-1" onclick="setRollAdvantage(-1)" class="roll-adv-btn py-2 rounded-lg text-xs font-semibold border transition" data-i18n="roll.disadv">Помеха (−d6)</button>
+                </div>
+            </div>
+
+            <div>
+                <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-[11px] text-[#9b9fb2]" data-i18n="roll.addExp">Добавить Опыт (потратить 1 Надежду)</span>
+                    <span id="roll-hope-avail" class="text-[10px] text-[#fde047] font-semibold">Доступно: 0</span>
+                </div>
+                <div id="roll-exp-list" class="flex flex-wrap gap-1.5"></div>
+            </div>
+
+            <div id="roll-action-costs-box" class="hidden bg-[#161820] border border-[#a855f7]/40 rounded-lg px-3 py-2 flex items-center justify-between gap-2">
+                <span id="roll-action-costs-text" class="text-xs text-[#e9d5ff]">Стоимость действия: —</span>
+                <label class="flex items-center gap-1.5 text-[11px] text-[#cbd5e1] cursor-pointer flex-shrink-0">
+                    <input id="roll-spend-costs" type="checkbox" checked class="accent-[#d4a84f] w-3.5 h-3.5" />
+                    <span data-i18n="roll.spend">Списать</span>
+                </label>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <div class="text-[11px] text-[#9b9fb2] mb-1.5" data-i18n="roll.flatMod">Бонус / штраф</div>
+                    <div class="flex items-center justify-between bg-[#12141b] border border-[#2f3342] rounded-lg p-1">
+                        <button type="button" onclick="changeRollFlatMod(-1)" class="w-8 h-8 rounded bg-[#222530] hover:bg-[#2f3342] font-bold text-sm">−</button>
+                        <span id="roll-flat-val" class="font-serif-dh text-base font-bold text-[#f3e6c4]">0</span>
+                        <button type="button" onclick="changeRollFlatMod(1)" class="w-8 h-8 rounded bg-[#222530] hover:bg-[#2f3342] font-bold text-sm">+</button>
+                    </div>
+                </div>
+                <div>
+                    <div class="text-[11px] text-[#9b9fb2] mb-1.5" data-i18n="roll.typeLabel">Тип броска</div>
+                    <div class="grid grid-cols-2 gap-1 bg-[#12141b] border border-[#2f3342] rounded-lg p-1">
+                        <button type="button" data-rtype="action" onclick="setRollActionType('action')" class="roll-type-btn h-8 rounded text-[11px] font-semibold transition" data-i18n="roll.actionShort">Действ.</button>
+                        <button type="button" data-rtype="reaction" onclick="setRollActionType('reaction')" class="roll-type-btn h-8 rounded text-[11px] font-semibold transition" data-i18n="roll.reaction">Реакция</button>
+                    </div>
+                </div>
+            </div>
+
+            <button type="button" onclick="executeDualityRoll()" class="w-full py-3 rounded-xl bg-gradient-to-r from-[#b88b35] to-[#e0b458] hover:brightness-110 active:scale-[0.98] text-[#14151b] font-serif-dh text-sm font-bold uppercase tracking-wider shadow-[0_0_20px_rgba(212,168,79,0.35)] transition" data-i18n="roll.submitBtn">
+                🎲 Бросить кости в Foundry
+            </button>
+        </div>
+    </div>
+
+    <div id="overlay-rolling" class="hidden fixed inset-0 z-[65] bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="dh-card-gold rounded-2xl px-7 py-6 text-center max-w-xs w-full">
+            <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-[#d4a84f]/20 border border-[#d4a84f]/60 flex items-center justify-center text-2xl dice-spin">🎲</div>
+            <div class="font-serif-dh text-base font-bold text-[#f3e6c4]" data-i18n="roll.rollingTitle">Кости летят...</div>
+            <div id="rolling-label" class="text-xs text-[#9b9fb2] mt-1">Ожидаем Dice So Nice! в Foundry</div>
+        </div>
+    </div>
+
+    <div id="modal-roll-result" class="hidden fixed inset-0 z-[70] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div id="roll-result-card" class="dh-card-gold rounded-2xl w-full max-w-sm p-5 text-center space-y-3.5">
+            <div id="res-kind-label" class="text-[10px] uppercase tracking-[0.2em] text-[#9b9fb2]">Бросок дуальности</div>
+            <div id="res-title" class="font-serif-dh text-base font-bold text-[#f3e6c4]">Проворность</div>
+            <div id="res-outcome" class="inline-block px-3 py-1 rounded-full text-xs font-bold tracking-wider uppercase border">С НАДЕЖДОЙ</div>
+            <div id="res-total" class="font-serif-dh text-5xl font-extrabold text-white py-1">18</div>
+            <div id="res-breakdown" class="grid grid-cols-2 gap-2 text-xs"></div>
+            <div id="res-detail-line" class="text-[11px] text-[#9b9fb2]"></div>
+            <div id="res-changes" class="flex flex-wrap justify-center gap-1.5"></div>
+            <div class="flex gap-2 pt-1">
+                <button id="res-damage-btn" type="button" onclick="rollDamageFromResult()" class="hidden flex-1 py-2.5 rounded-xl bg-rose-500/25 hover:bg-rose-500/35 border border-rose-500/60 text-xs font-bold text-rose-100 transition">
+                    ⚔ Бросить урон
+                </button>
+                <button type="button" onclick="closeRollResultModal()" class="flex-1 py-2.5 rounded-xl bg-[#222530] hover:bg-[#2c3040] border border-[#3a3f52] text-xs font-semibold text-[#ebe9f2] transition" data-i18n="common.close">
+                    Закрыть
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-settings" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="dh-card-gold rounded-2xl w-full max-w-md max-h-[90vh] overflow-y-auto p-5 space-y-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h3 class="font-serif-dh text-base font-bold text-[#f3e6c4] uppercase tracking-wider" data-i18n="settings.title">Настройки</h3>
+                    <p id="settings-scope-subtitle" class="text-[11px] text-[#8c90a3]" data-i18n="settings.subtitle">Сохраняются для выбранного персонажа</p>
+                </div>
+                <button type="button" onclick="closeSettingsModal()" class="p-1.5 rounded-lg bg-[#161820] border border-[#2f3342] text-[#9b9fb2] hover:text-white">✕</button>
+            </div>
+
+            <div class="bg-[#161820] border border-[#2f3342] rounded-xl px-3.5 py-2.5 flex items-center justify-between">
+                <span class="text-xs text-[#cbd5e1]" data-i18n="settings.connLabel">Связь с Foundry VTT</span>
+                <span id="settings-conn-badge" class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40">Подключение...</span>
+            </div>
+
+            <div class="bg-[#161820] border border-[#2f3342] rounded-xl p-3.5 space-y-3">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold text-[#f3e6c4]" data-i18n="settings.cardFont">Размер шрифта карт доменов</span>
+                    <span id="card-font-val" class="text-xs font-bold text-[#f0c050]">13 px</span>
+                </div>
+                <div class="flex items-center gap-2.5">
+                    <button type="button" onclick="stepCardFontSize(-1)" class="w-9 h-9 rounded-lg bg-[#222530] hover:bg-[#2f3342] border border-[#d4a84f]/40 text-xs font-bold text-[#f3e6c4]">A−</button>
+                    <input id="card-font-slider" type="range" min="11" max="24" step="1" value="13" oninput="setCardFontSize(this.value)" class="flex-1 accent-[#d4a84f]" />
+                    <button type="button" onclick="stepCardFontSize(1)" class="w-9 h-9 rounded-lg bg-[#222530] hover:bg-[#2f3342] border border-[#d4a84f]/40 text-sm font-bold text-[#f3e6c4]">A+</button>
+                </div>
+                <div class="rounded-lg bg-[#12141b] border border-[#262936] p-2.5">
+                    <div class="card-readable-text text-[#cbd5e1]" data-i18n="settings.fontPreview">Пример описания карты: потратить Надежду (1), чтобы получить преимущество на следующий бросок.</div>
+                </div>
+                <label class="flex items-center justify-between gap-3 pt-1 cursor-pointer">
+                    <span class="text-xs text-[#9b9fb2]" data-i18n="settings.fontAll">Применять и к свойствам / предметам</span>
+                    <input id="pref-font-all" type="checkbox" checked onchange="toggleApplyFontAll(this.checked)" class="accent-[#d4a84f] w-4 h-4" />
+                </label>
+            </div>
+
+            <div class="bg-[#161820] border border-[#2f3342] rounded-xl p-3.5 space-y-2.5">
+                <div class="text-xs font-semibold text-[#f3e6c4]" data-i18n="settings.currencyLabel">Отображение валюты у вас</div>
+                <div class="grid grid-cols-2 gap-1.5 bg-[#12141b] p-1 rounded-lg border border-[#2f3342]">
+                    <button type="button" data-currency-mode="coins" onclick="setCurrencyMode('coins')" class="currency-mode-btn py-2 px-2 rounded-md text-[11px] font-semibold transition" data-i18n="settings.currencyCoins">
+                        Просто монеты
+                    </button>
+                    <button type="button" data-currency-mode="denominations" onclick="setCurrencyMode('denominations')" class="currency-mode-btn py-2 px-2 rounded-md text-[11px] font-semibold transition" data-i18n="settings.currencyDenom">
+                        Сундуки / Мешки
+                    </button>
+                </div>
+                <div class="text-[10px] text-[#8c90a3] leading-relaxed" data-i18n="settings.currencyHint">
+                    В Foundry монеты автоматически конвертируются: 10 монет = 1 горсть, 100 = 1 мешок, 1000 = 1 сундук.
+                </div>
+            </div>
+
+            <div class="bg-[#161820] border border-[#2f3342] rounded-xl px-3.5 py-3 space-y-3">
+                <div class="space-y-1">
+                    <label class="flex items-center justify-between gap-3 cursor-pointer">
+                        <span class="text-xs font-semibold text-[#ebe9f2]" data-i18n="settings.showJoystick">Показывать джойстик движения</span>
+                        <input id="pref-show-joystick" type="checkbox" checked onchange="toggleLocalJoystick(this.checked)" class="accent-[#d4a84f] w-4 h-4" />
+                    </label>
+                    <p id="settings-move-limit-info" class="text-[10px] text-[#7dd3fc]">Лимит движения: 6 шагов (30 фут.) • 1 тап = 5 фут.</p>
+                    <p id="joystick-gm-note" class="hidden text-[10px] text-amber-400" data-i18n="settings.joyGmNote">Мастер отключил джойстик для всех персонажей игроков в Foundry.</p>
+                </div>
+
+                <div class="pt-2.5 border-t border-[#262936] space-y-2">
+                    <div class="text-xs font-semibold text-[#f3e6c4]" data-i18n="settings.languageLabel">Язык интерфейса / Language</div>
+                    <div class="grid grid-cols-2 gap-1.5 bg-[#12141b] p-1 rounded-lg border border-[#2f3342]">
+                        <button type="button" data-lang="ru" onclick="setLanguage('ru')" class="lang-btn py-2 px-2 rounded-md text-[11px] font-semibold transition">
+                            Русский
+                        </button>
+                        <button type="button" data-lang="en" onclick="setLanguage('en')" class="lang-btn py-2 px-2 rounded-md text-[11px] font-semibold transition">
+                            English
+                        </button>
+                    </div>
+                </div>
+
+                <div class="pt-2.5 border-t border-[#262936] space-y-2">
+                    <div class="text-xs font-semibold text-[#f3e6c4]" data-i18n="settings.seatTitle">Где вы сидите относительно ТВ?</div>
+                    <div class="grid grid-cols-3 grid-rows-3 gap-1.5 items-center justify-items-center bg-[#12141b] border border-[#2f3342] rounded-xl p-2.5">
+                        <div></div>
+                        <button type="button" data-seat="top" onclick="setSeatPosition('top')" class="seat-btn w-full py-1.5 px-1 rounded-lg text-[11px] font-semibold border transition" data-i18n="settings.seatTop">Сверху</button>
+                        <div></div>
+
+                        <button type="button" data-seat="left" onclick="setSeatPosition('left')" class="seat-btn w-full py-1.5 px-1 rounded-lg text-[11px] font-semibold border transition" data-i18n="settings.seatLeft">Слева</button>
+                        <div class="w-full py-2 px-1 rounded-md bg-[#222530] border border-[#d4a84f]/40 text-[10px] font-bold text-[#d4a84f] text-center uppercase tracking-wider select-none" data-i18n="settings.seatTv">ТВ</div>
+                        <button type="button" data-seat="right" onclick="setSeatPosition('right')" class="seat-btn w-full py-1.5 px-1 rounded-lg text-[11px] font-semibold border transition" data-i18n="settings.seatRight">Справа</button>
+
+                        <div></div>
+                        <button type="button" data-seat="bottom" onclick="setSeatPosition('bottom')" class="seat-btn w-full py-1.5 px-1 rounded-lg text-[11px] font-semibold border transition" data-i18n="settings.seatBottom">Снизу</button>
+                        <div></div>
+                    </div>
+                    <p class="text-[10px] text-[#8c90a3]" data-i18n="settings.seatHint">Кнопка «↑» всегда двигает персонажа от вас по экрану ТВ (для «Сверху» управление инвертируется).</p>
+                </div>
+            </div>
+
+            <div class="pt-1 text-center">
+                <a href="https://www.patreon.com/larbattlemaps" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 w-full py-2.5 px-3 rounded-xl bg-[#d4a84f]/15 hover:bg-[#d4a84f]/25 border border-[#d4a84f]/45 text-xs font-semibold text-[#f3e6c4] transition" data-i18n="patreon.support">
+                    Поддержать на Patreon
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-add-item" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="dh-card-gold rounded-2xl w-full max-w-sm p-5 space-y-3.5">
+            <div class="flex items-center justify-between">
+                <h3 class="font-serif-dh text-sm font-bold text-[#f3e6c4] uppercase tracking-wider" data-i18n="addItem.title">Новый предмет</h3>
+                <button type="button" onclick="closeAddItemModal()" class="p-1 rounded-lg text-[#9b9fb2] hover:text-white">✕</button>
+            </div>
+            <div>
+                <label class="block text-[11px] text-[#9b9fb2] mb-1" data-i18n="addItem.name">Название</label>
+                <input id="new-item-name" type="text" data-i18n-placeholder="addItem.namePlaceholder" placeholder="Например: Зелье лечения" class="w-full rounded-lg bg-[#101218] border border-[#2f3342] focus:border-[#d4a84f] focus:outline-none px-3 py-2 text-xs text-[#ebe9f2]" />
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                    <label class="block text-[11px] text-[#9b9fb2] mb-1" data-i18n="addItem.qty">Количество</label>
+                    <input id="new-item-qty" type="number" min="1" value="1" class="w-full rounded-lg bg-[#101218] border border-[#2f3342] focus:border-[#d4a84f] focus:outline-none px-3 py-2 text-xs text-[#ebe9f2]" />
+                </div>
+                <div>
+                    <label class="block text-[11px] text-[#9b9fb2] mb-1" data-i18n="addItem.type">Тип</label>
+                    <select id="new-item-type" class="w-full rounded-lg bg-[#101218] border border-[#2f3342] focus:border-[#d4a84f] focus:outline-none px-2.5 py-2 text-xs text-[#ebe9f2]">
+                        <option value="Предмет" data-i18n="itemType.loot">Предмет</option>
+                        <option value="Расходник" data-i18n="itemType.consumable">Расходник</option>
+                        <option value="Квестовый" data-i18n="itemType.quest">Квестовый</option>
+                    </select>
+                </div>
+            </div>
+            <div>
+                <label class="block text-[11px] text-[#9b9fb2] mb-1" data-i18n="addItem.desc">Описание (как работает)</label>
+                <textarea id="new-item-desc" rows="3" data-i18n-placeholder="addItem.descPlaceholder" placeholder="Эффект предмета, условия применения..." class="w-full rounded-lg bg-[#101218] border border-[#2f3342] focus:border-[#d4a84f] focus:outline-none px-3 py-2 text-xs text-[#ebe9f2] resize-none"></textarea>
+            </div>
+            <div class="flex gap-2 pt-1">
+                <button type="button" onclick="closeAddItemModal()" class="flex-1 py-2 rounded-lg bg-[#222530] border border-[#2f3342] text-xs font-semibold text-[#cbd5e1]" data-i18n="common.cancel">Отмена</button>
+                <button type="button" onclick="confirmAddItem()" class="flex-1 py-2 rounded-lg bg-[#d4a84f]/25 border border-[#d4a84f]/60 text-xs font-semibold text-[#f3e6c4]" data-i18n="addItem.submit">Добавить</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-sell-item" class="hidden fixed inset-0 z-[60] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="dh-card-gold rounded-2xl w-full max-w-sm p-5 space-y-3.5">
+            <div class="flex items-start justify-between gap-2">
+                <div>
+                    <div class="text-[10px] uppercase tracking-widest text-[#f0c050] font-semibold" data-i18n="sell.sub">Продажа снаряжения</div>
+                    <h3 id="sell-item-name" class="font-serif-dh text-base font-bold text-[#f3e6c4]">Предмет</h3>
+                </div>
+                <button type="button" onclick="closeSellItemModal()" class="p-1 rounded-lg text-[#9b9fb2] hover:text-white">✕</button>
+            </div>
+
+            <div id="sell-equipped-warn" class="hidden text-[11px] text-amber-200 bg-amber-500/15 border border-amber-500/40 rounded-lg px-3 py-2" data-i18n="sell.equippedWarn">
+                Сейчас экипировано — при продаже предмет автоматически снимется и удалится с листа персонажа.
+            </div>
+
+            <div class="space-y-2">
+                <div class="flex items-center justify-between text-[11px] text-[#9b9fb2]">
+                    <label for="sell-price-input" data-i18n="sell.priceLabel">Цена продажи (в монетах)</label>
+                    <span id="sell-price-breakdown" class="text-[#f0c050] font-semibold">0 мон.</span>
+                </div>
+                <input id="sell-price-input" type="number" min="0" step="1" value="0" oninput="onSellPriceInput(this.value)" class="w-full rounded-lg bg-[#101218] border border-[#2f3342] focus:border-[#d4a84f] focus:outline-none px-3 py-2.5 text-center font-serif-dh text-lg font-bold text-[#fff3d1]" />
+                <div class="grid grid-cols-5 gap-1">
+                    <button type="button" onclick="adjustSellPrice(1)" class="py-1.5 rounded-lg bg-[#222530] hover:bg-[#2f3342] border border-[#3a3f52] text-[11px] font-semibold text-[#f3e6c4]">+1</button>
+                    <button type="button" onclick="adjustSellPrice(5)" class="py-1.5 rounded-lg bg-[#222530] hover:bg-[#2f3342] border border-[#3a3f52] text-[11px] font-semibold text-[#f3e6c4]">+5</button>
+                    <button type="button" onclick="adjustSellPrice(10)" class="py-1.5 rounded-lg bg-[#222530] hover:bg-[#2f3342] border border-[#3a3f52] text-[11px] font-semibold text-[#f3e6c4]">+10</button>
+                    <button type="button" onclick="adjustSellPrice(100)" class="py-1.5 rounded-lg bg-[#222530] hover:bg-[#2f3342] border border-[#3a3f52] text-[11px] font-semibold text-[#f3e6c4]">+100</button>
+                    <button type="button" onclick="adjustSellPrice(0, true)" class="py-1.5 rounded-lg bg-[#161820] hover:bg-[#222530] border border-[#2f3342] text-[10px] font-semibold text-[#9b9fb2]" data-i18n="common.reset">Сброс</button>
+                </div>
+            </div>
+
+            <div class="flex gap-2 pt-1">
+                <button type="button" onclick="closeSellItemModal()" class="flex-1 py-2.5 rounded-lg bg-[#222530] border border-[#2f3342] text-xs font-semibold text-[#cbd5e1]" data-i18n="common.cancel">Отмена</button>
+                <button id="sell-confirm-btn" type="button" onclick="confirmSellItem()" class="flex-1 py-2.5 rounded-lg bg-[#d4a84f]/25 hover:bg-[#d4a84f]/35 border border-[#d4a84f]/70 text-xs font-bold text-[#f3e6c4]">Продать</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-drop-item" class="hidden fixed inset-0 z-[60] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="dh-card-gold rounded-2xl w-full max-w-sm p-5 space-y-3.5 border-rose-500/60">
+            <div class="flex items-start justify-between gap-2">
+                <div>
+                    <div class="text-[10px] uppercase tracking-widest text-rose-400 font-semibold" data-i18n="drop.sub">Удаление из рюкзака</div>
+                    <h3 id="drop-item-name" class="font-serif-dh text-base font-bold text-rose-200">Выкинуть предмет?</h3>
+                </div>
+                <button type="button" onclick="closeDropItemModal()" class="p-1 rounded-lg text-[#9b9fb2] hover:text-white">✕</button>
+            </div>
+
+            <p class="text-xs text-[#cbd5e1] leading-relaxed" data-i18n-html="drop.descHtml">
+                Предмет будет <span class="text-rose-300 font-semibold">полностью удалён</span> из чарника в Foundry VTT без начисления монет.
+            </p>
+            <div id="drop-equipped-warn" class="hidden text-[11px] text-amber-200 bg-amber-500/15 border border-amber-500/40 rounded-lg px-3 py-2" data-i18n="drop.equippedWarn">
+                Внимание: предмет сейчас экипирован!
+            </div>
+
+            <div class="flex gap-2 pt-1">
+                <button type="button" onclick="closeDropItemModal()" class="flex-1 py-2.5 rounded-lg bg-[#222530] border border-[#2f3342] text-xs font-semibold text-[#cbd5e1]" data-i18n="common.cancel">Отмена</button>
+                <button type="button" onclick="confirmDropItem()" class="flex-1 py-2.5 rounded-lg bg-rose-600/80 hover:bg-rose-500 border border-rose-400/60 text-xs font-bold text-white" data-i18n="drop.confirmBtn">Выкинуть</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-dice-tray" class="hidden fixed inset-0 z-[55] bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="dh-card-gold rounded-t-2xl sm:rounded-2xl w-full max-w-md p-5 space-y-4">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <div class="text-[10px] uppercase tracking-widest text-[#7dd3fc] font-semibold" data-i18n="tray.sub">Свободный бросок</div>
+                    <h3 class="font-serif-dh text-lg font-bold text-[#f3e6c4]" data-i18n="tray.title">Набор костей</h3>
+                </div>
+                <button type="button" onclick="closeDiceTrayModal()" class="p-1.5 rounded-lg bg-[#161820] border border-[#2f3342] text-[#9b9fb2] hover:text-white">✕</button>
+            </div>
+
+            <div class="bg-[#12141b] border border-[#38bdf8]/40 rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+                <div id="tray-formula-preview" class="font-serif-dh text-sm font-bold text-[#bae6fd] truncate">Выберите кости</div>
+                <button type="button" onclick="clearDiceTray()" class="text-[11px] font-semibold text-[#9b9fb2] hover:text-rose-300 transition flex-shrink-0" data-i18n="common.reset">Сбросить</button>
+            </div>
+
+            <div id="tray-dice-grid" class="grid grid-cols-4 gap-2"></div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <div class="text-[11px] text-[#9b9fb2] mb-1.5" data-i18n="tray.mod">Модификатор</div>
+                    <div class="flex items-center justify-between bg-[#12141b] border border-[#2f3342] rounded-lg p-1">
+                        <button type="button" onclick="changeTrayMod(-1)" class="w-8 h-8 rounded bg-[#222530] hover:bg-[#2f3342] font-bold text-sm">−</button>
+                        <span id="tray-mod-val" class="font-serif-dh text-base font-bold text-[#f3e6c4]">0</span>
+                        <button type="button" onclick="changeTrayMod(1)" class="w-8 h-8 rounded bg-[#222530] hover:bg-[#2f3342] font-bold text-sm">+</button>
+                    </div>
+                </div>
+                <div>
+                    <label for="tray-label-input" class="block text-[11px] text-[#9b9fb2] mb-1.5" data-i18n="tray.label">Подпись в чат</label>
+                    <input id="tray-label-input" type="text" maxlength="60" data-i18n-placeholder="tray.labelPlaceholder" placeholder="Зелье, ловушка..." class="w-full h-[42px] rounded-lg bg-[#12141b] border border-[#2f3342] focus:border-[#38bdf8] focus:outline-none px-3 text-xs text-[#ebe9f2]" />
+                </div>
+            </div>
+
+            <button type="button" onclick="submitCustomDiceRoll()" class="w-full py-3 rounded-xl bg-gradient-to-r from-[#0284c7] to-[#38bdf8] hover:brightness-110 active:scale-[0.98] text-[#0b1220] font-serif-dh text-sm font-bold uppercase tracking-wider shadow-[0_0_20px_rgba(56,189,248,0.3)] transition" data-i18n="tray.submitBtn">
+                🎲 Бросить в Dice So Nice!
+            </button>
+        </div>
+    </div>
+
+    <div id="modal-death-move" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="dh-card-gold rounded-2xl w-full max-w-md p-5 space-y-3.5 border-rose-500/70">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <div class="text-[10px] uppercase tracking-widest text-rose-400 font-semibold" data-i18n="death.modalSub">Все ячейки ран заполнены</div>
+                    <h3 class="font-serif-dh text-lg font-bold text-rose-200" data-i18n="death.modalTitle">☠ Смертельный ход</h3>
+                </div>
+                <button type="button" onclick="closeDeathMoveModal()" class="p-1.5 rounded-lg bg-[#161820] border border-[#2f3342] text-[#9b9fb2] hover:text-white">✕</button>
+            </div>
+
+            <button type="button" onclick="submitDeathMove('avoidDeath')" class="w-full text-left p-3 rounded-xl bg-[#161820] hover:bg-[#1f222d] border border-emerald-500/40 transition space-y-1">
+                <div class="font-serif-dh text-sm font-bold text-emerald-300" data-i18n="death.avoidTitle">Избежать смерти</div>
+                <div class="text-xs text-[#9b9fb2]" data-i18n="death.avoidDesc">Бросок кости Надежды (d12): если выпало ≤ вашего уровня, вы получаете Шрам, но остаётесь живы без сознания.</div>
+            </button>
+
+            <button type="button" onclick="submitDeathMove('riskItAll')" class="w-full text-left p-3 rounded-xl bg-[#161820] hover:bg-[#1f222d] border border-amber-500/45 transition space-y-1">
+                <div class="font-serif-dh text-sm font-bold text-amber-300" data-i18n="death.riskTitle">Рискнуть всем</div>
+                <div class="text-xs text-[#9b9fb2]" data-i18n="death.riskDesc">Бросок костей дуализма: с Надеждой — возвращаетесь в бой, со Страхом — погибаете, Крит — полное восстановление.</div>
+            </button>
+
+            <button type="button" onclick="submitDeathMove('blazeOfGlory')" class="w-full text-left p-3 rounded-xl bg-[#161820] hover:bg-[#2a1719] border border-rose-500/55 transition space-y-1">
+                <div class="font-serif-dh text-sm font-bold text-rose-300" data-i18n="death.blazeTitle">Вспышка славы</div>
+                <div class="text-xs text-[#9b9fb2]" data-i18n="death.blazeDesc">Ваше последнее действие автоматически становится критическим успехом, после чего персонаж погибает.</div>
+            </button>
+        </div>
+    </div>
+
+    <div id="modal-prayer-die" class="hidden fixed inset-0 z-[65] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="dh-card-gold rounded-2xl w-full max-w-xs p-5 space-y-4">
+            <div class="flex items-start justify-between gap-2">
+                <div>
+                    <div class="text-[10px] uppercase tracking-widest text-[#f0c050] font-semibold" data-i18n="special.prayerTitle">Кости молитвы</div>
+                    <h3 id="prayer-modal-title" class="font-serif-dh text-base font-bold text-[#f3e6c4]">Кость #1 (d4)</h3>
+                </div>
+                <button type="button" onclick="closePrayerDieModal()" class="p-1.5 rounded-lg bg-[#161820] border border-[#2f3342] text-[#9b9fb2] hover:text-white">✕</button>
+            </div>
+
+            <button type="button" onclick="rollCurrentPrayerDie()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#b88b35] to-[#e0b458] hover:brightness-110 active:scale-[0.98] text-[#14151b] font-serif-dh text-xs font-bold uppercase tracking-wider transition" data-i18n="special.rollOneD4">
+                🎲 Бросить 1d4 в Foundry
+            </button>
+
+            <div class="space-y-1.5">
+                <div class="text-[11px] text-[#9b9fb2] text-center" data-i18n="special.manualPick">Или укажите значение физического кубика:</div>
+                <div class="grid grid-cols-4 gap-2">
+                    <button type="button" onclick="setCurrentPrayerDieValue(1)" class="prayer-pick-btn py-2.5 rounded-xl bg-[#161820] hover:bg-[#d4a84f]/25 border border-[#2f3342] hover:border-[#d4a84f] font-serif-dh text-base font-bold text-[#f3e6c4] active:scale-95 transition">1</button>
+                    <button type="button" onclick="setCurrentPrayerDieValue(2)" class="prayer-pick-btn py-2.5 rounded-xl bg-[#161820] hover:bg-[#d4a84f]/25 border border-[#2f3342] hover:border-[#d4a84f] font-serif-dh text-base font-bold text-[#f3e6c4] active:scale-95 transition">2</button>
+                    <button type="button" onclick="setCurrentPrayerDieValue(3)" class="prayer-pick-btn py-2.5 rounded-xl bg-[#161820] hover:bg-[#d4a84f]/25 border border-[#2f3342] hover:border-[#d4a84f] font-serif-dh text-base font-bold text-[#f3e6c4] active:scale-95 transition">3</button>
+                    <button type="button" onclick="setCurrentPrayerDieValue(4)" class="prayer-pick-btn py-2.5 rounded-xl bg-[#161820] hover:bg-[#d4a84f]/25 border border-[#2f3342] hover:border-[#d4a84f] font-serif-dh text-base font-bold text-[#f3e6c4] active:scale-95 transition">4</button>
+                </div>
+            </div>
+
+            <div id="prayer-spend-row" class="hidden flex gap-2 pt-1 border-t border-[#262936]">
+                <button type="button" onclick="spendCurrentPrayerDie()" class="flex-1 py-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/55 text-xs font-bold text-emerald-200 transition" data-i18n="special.spendDie">
+                    ✦ Потратить кость
+                </button>
+                <button type="button" onclick="clearCurrentPrayerDie()" class="py-2.5 px-3 rounded-xl bg-[#222530] hover:bg-[#2f3342] border border-[#3a3f52] text-xs font-semibold text-[#cbd5e1] transition" data-i18n="special.clearDie">
+                    Очистить
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast-container" class="fixed top-14 left-1/2 -translate-x-1/2 z-[80] flex flex-col items-center gap-2 pointer-events-none max-w-xs w-full px-3"></div>
+
+    <script src="js/i18n.js"></script>
+    <script src="js/state.js"></script>
+    <script src="js/bridge.js"></script>
+    <script src="js/render.js"></script>
+    <script src="js/inventory.js"></script>
+    <script src="js/controls.js"></script>
+    <script src="js/rolls.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
